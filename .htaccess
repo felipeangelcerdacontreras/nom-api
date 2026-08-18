@@ -1,0 +1,8 @@
+RewriteEngine On
+
+# Si el archivo o carpeta física existe, la carga directamente
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Si no existe, manda la petición a index.php manteniendo los parámetros
+RewriteRule ^ index.php [QSA,L]
