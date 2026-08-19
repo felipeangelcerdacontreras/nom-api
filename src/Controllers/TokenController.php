@@ -90,18 +90,32 @@ class TokenController extends BaseController {
      * GET /api/empresas/{id}/tokens
      * Lista los tokens vinculados a una empresa
      */
-    public function porEmpresa(Request $request, Response $response, array $args): Response {
-        $empresa_id = $args['id']; 
-        
+    public function listarPorEmpresa(Request $request, Response $response, array $args): Response {
+        $empresaId = $args['id'];
         $db = Database::getConnection();
-        $stmt = $db->prepare("SELECT id, codigo, usos_max, usos_actuales, empresa_id FROM tokens WHERE empresa_id = ?");
-        $stmt->execute([$empresa_id]);
-        $tokens = $stmt->fetchAll();
 
-        // Estructuración limpia en data usando las opciones por defecto (HTTP 200)
-        return $this->jsonResponse($response, $tokens, [
-            "status" => 200
-        ]);
+        // Consultamos los tokens y con LEFT JOIN la fase que actualmente está 'activa'
+        $sql = "SELECT 
+                    t.id,
+                    t.codigo,
+                    t.usos_max,
+                    t.usos_actuales,
+                    t.empresa_id,
+                    f.id AS fase_id,
+                    f.nombre AS fase_nombre,
+                    f.tokens_asignados AS tokens_asignados_fase,
+                    f.tokens_usados AS tokens_usados_fase,
+                    f.estado AS estado_fase
+                FROM tokens t
+                LEFT JOIN fases_evaluacion f ON f.token_id = t.id AND f.estado = 'activa'
+                WHERE t.empresa_id = :empresa_id";
+
+        $stmt = $db->prepare($sql);
+        $stmt->execute(['empresa_id' => $empresaId]);
+        $tokens = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        $response->getBody()->write(json_encode(['data' => $tokens]));
+        return $response->withHeader('Content-Type', 'application/json');
     }
 
     /**

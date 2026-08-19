@@ -61,7 +61,7 @@ return function (App $app) {
             $protected->delete('/puestos/{id}', [CatalogoController::class, 'eliminarPuesto']);
 
             // 🎫 Panel de Control de Tokens por Empresa
-            $protected->get('/empresas/{id}/tokens', [TokenController::class, 'porEmpresa']);
+            $protected->get('/empresas/{id}/tokens', [TokenController::class, 'listarPorEmpresa']);
             $protected->post('/empresas/{id}/tokens', [TokenController::class, 'crear']);
             $protected->delete('/tokens/{id}', [TokenController::class, 'eliminar']);
 
