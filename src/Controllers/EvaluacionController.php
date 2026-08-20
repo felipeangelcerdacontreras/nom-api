@@ -22,7 +22,14 @@ class EvaluacionController extends BaseController {
         $departamento_id   = $data['departamento_id'] ?? null;
         $puesto_id         = $data['puesto_id'] ?? null;
         $tipo_cuestionario = $data['tipo_cuestionario'] ?? 'pequena'; 
-        $respuestas        = $data['respuestas'] ?? [];
+        $respuestas_raw = $data['respuestas'] ?? [];
+
+        // Validamos si viene anidado (con la llave 'tipo_guia' y 'respuestas' adentro)
+        if (isset($respuestas_raw['respuestas']) && is_array($respuestas_raw['respuestas'])) {
+            $respuestas = $respuestas_raw['respuestas'];
+        } else {
+            $respuestas = $respuestas_raw;
+        }
 
         // Manejo de nombre_colaborador
         $nombre_raw = 'Anónimo';
