@@ -10,11 +10,23 @@ class Database {
 
     public static function getConnection() {
         if (self::$instance === null) {
-            $host = $_ENV['DB_HOST'] ?? '127.0.0.1';
-            $db   = $_ENV['DB_NAME'] ?? 'nom';
-            $user = $_ENV['DB_USER'] ?? 'root';
-            $pass = $_ENV['DB_PASS'] ?? '';
-            $port = $_ENV['DB_PORT'] ?? '3306';
+           $typeService = $_ENV['TYPE_SERVICE'] ?? 0;
+
+            if ($typeService == 1) {
+                // 🔴 Conexión Producción
+                $host = $_ENV['DB_HOST_PRD'] ?? '127.0.0.1';
+                $db   = $_ENV['DB_NAME_PRD'] ?? 'nom';
+                $user = $_ENV['DB_USER_PRD'] ?? 'root';
+                $pass = $_ENV['DB_PASS_PRD'] ?? '';
+                $port = $_ENV['DB_PORT_PRD'] ?? '3306';
+            } else {
+                // 🔵 Conexión Local
+                $host = $_ENV['DB_HOST_LOCAL'] ?? '127.0.0.1';
+                $db   = $_ENV['DB_NAME_LOCAL'] ?? 'nom';
+                $user = $_ENV['DB_USER_LOCAL'] ?? 'root';
+                $pass = $_ENV['DB_PASS_LOCAL'] ?? '';
+                $port = $_ENV['DB_PORT_LOCAL'] ?? '3306';
+            }
 
             $dsn = "mysql:host=$host;port=$port;dbname=$db;charset=utf8mb4";
 
